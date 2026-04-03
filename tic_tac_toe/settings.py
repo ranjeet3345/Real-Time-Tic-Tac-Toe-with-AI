@@ -7,7 +7,9 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-tic-tac-toe-dev-key-c
 
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+# Parse ALLOWED_HOSTS from environment or use defaults
+_allowed_hosts = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,*.onrender.com").split(",")
+ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts]
 
 INSTALLED_APPS = [
     "daphne",
