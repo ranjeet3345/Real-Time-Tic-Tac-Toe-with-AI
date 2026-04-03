@@ -82,24 +82,27 @@ TEMPLATES = [
 WSGI_APPLICATION = "tic_tac_toe.wsgi.application"
 ASGI_APPLICATION = "tic_tac_toe.asgi.application"
 
-# Redis Configuration
-REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0")
-
-# Handle both full URL and host:port format
-if REDIS_URL.startswith("redis://"):
-    redis_hosts = [REDIS_URL]
-else:
-    # Fallback for local development
-    redis_hosts = [("redis", 6379)]
+# Channel Layers Configuration
+# Use in-memory channels for development/free tier
+# For production, use Redis
 
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": redis_hosts,
-        },
-    },
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
 }
+
+# Optionally use Redis if REDIS_URL is available
+REDIS_URL = os.environ.get("REDIS_URL", None)
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {
+                "hosts": [REDIS_URL],
+            },
+        },
+    }
 
 DATABASES = {
     "default": {
