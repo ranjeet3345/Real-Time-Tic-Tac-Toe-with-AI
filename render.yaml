@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tictactoe-web
+    runtime: docker
+    region: oregon
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "tictactoe-web.onrender.com"
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tictactoe-redis
+          property: connectionString
+
+  - type: redis
+    name: tictactoe-redis
+    region: oregon
+    plan: free
