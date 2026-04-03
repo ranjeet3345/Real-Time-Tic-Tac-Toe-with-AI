@@ -7,9 +7,19 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-tic-tac-toe-dev-key-c
 
 DEBUG = os.environ.get("DEBUG", "False") == "True"
 
-# Parse ALLOWED_HOSTS from environment or use defaults
-_allowed_hosts = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,*.onrender.com").split(",")
+# Parse ALLOWED_HOSTS from environment
+_allowed_hosts = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts]
+
+# For Render: add specific domain or use wildcard
+if os.environ.get("RENDER"):
+    # Get the Render domain from environment if available
+    render_domain = os.environ.get("RENDER_DOMAIN", "real-time-tic-tac-toe-with-ai.onrender.com")
+    if render_domain and render_domain not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(render_domain)
+    # Also allow any *.onrender.com by being more permissive in development
+    if DEBUG:
+        ALLOWED_HOSTS.append("*")
 
 INSTALLED_APPS = [
     "daphne",
@@ -26,6 +36,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "tic_tac_toe.middleware.AllowOnrenderHostsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
