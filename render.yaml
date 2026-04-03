@@ -10,7 +10,7 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: "tictactoe-web.onrender.com"
+        value: "real-time-tic-tac-toe-with-ai.onrender.com"
       - key: REDIS_URL
         fromService:
           type: redis
@@ -21,3 +21,4 @@ services:
     name: tictactoe-redis
     region: oregon
     plan: free
+    ipAllowList: []
